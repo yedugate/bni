@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Y-Diet • Home</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#0b1b3a; --muted:#5b6c86; --accent:#10b981; --accent-2:#0f766e; --line:#e2e8f0;
+    --chip:#eefcf6; --glass:rgba(255,255,255,.65)
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .wrap{max-width:1280px;margin:auto;padding:20px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#99f6e4,transparent 45%),radial-gradient(circle at 70% 70%,#34d399,transparent 45%),var(--card);border:1px solid var(--line)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.primary{background:linear-gradient(135deg,#bbf7d0,#10b981);color:#063f32;border:none}
+  button:hover{filter:brightness(.98)}
+  .mini{font-size:12px;color:var(--muted)}
+
+  /* Banner / carousel */
+  .hero{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);height:260px;background:#eaf7f2;margin:8px 0 18px}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+  .slide.active{opacity:1}
+  .slide .img{position:absolute;inset:0;background-size:cover;background-position:center}
+  .slide .cap{position:absolute;left:16px;bottom:16px;background:var(--glass);backdrop-filter:blur(6px);padding:10px 12px;border-radius:12px;border:1px solid var(--line);max-width:80%}
+  .hero .dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+  .dot{width:10px;height:10px;border-radius:10px;background:#dbe8ee;border:1px solid var(--line);cursor:pointer}
+  .dot.on{background:#10b981}
+  .nav{position:absolute;top:0;bottom:0;width:56px;display:flex;align-items:center;justify-content:center;color:#0b1b3a;opacity:.85}
+  .nav.left{left:0} .nav.right{right:0}
+  .nav button{border-radius:999px;padding:8px 10px}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .col-4{grid-column:span 4} .col-6{grid-column:span 6} .col-12{grid-column:span 12}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .app{display:flex;gap:14px;align-items:center}
+  .icon{width:44px;height:44px;border-radius:12px;background:#f8fffb;display:grid;place-items:center;border:1px solid var(--line)}
+  .icon span{font-size:20px}
+  .app h3{margin:0;font-size:16px}
+  .app .mini{margin-top:4px}
+  .app .actions{margin-left:auto;display:flex;gap:8px}
+
+  /* Footer */
+  footer{margin:16px 0 8px;display:flex;align-items:center;justify-content:space-between}
+
+  /* Dark mode toggle */
+  body.dark{--bg:#0d1520; --card:#0f1f33; --ink:#e8f0ff; --muted:#9ab0c7; --accent:#22d3ee; --accent-2:#06b6d4; --line:#1e3350; --chip:#0d253b; --glass:rgba(7,18,32,.5)}
+
+  /* Helper */
+  .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px; background:#eef2f7; padding:2px 6px; border-radius:6px; border:1px solid var(--line)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1 style="margin:0">Y-Diet • Home</h1>
+          <div class="mini">Index for your modules — ADIME + AVAV + Āhāra/Vihāra/Āchāra/Vichāra + Analytics</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="openAll()">Open All</button>
+        <button onclick="toggleDark()">Dark / Light</button>
+      </div>
+    </header>
+
+    <!-- HERO / 5 BANNERS (auto-detect from current folder) -->
+    <section class="hero card" id="hero" aria-label="Banners">
+      <div class="nav left"><button onclick="prevSlide()" title="Prev">◀</button></div>
+      <div class="nav right"><button onclick="nextSlide()" title="Next">▶</button></div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- MODULE LINKS -->
+    <section class="grid">
+      <div class="col-12"><div class="mini">Links assume these files are in the <b>same folder</b> as <code>index.html</code>. If your names differ, edit the file names inside this index (see bottom script).</div></div>
+
+      <div class="col-6 card app">
+        <div class="icon"><span>📋</span></div>
+        <div>
+          <h3>ADIME + AVAV</h3>
+          <div class="mini">Assessment → Diagnosis → Intervention → M/E + AVAV Wizard</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="ADIME.html"><button>Open</button></a>
+          <a class="mini" href="ADIME.html" target="_blank"><button>New tab ↗</button></a>
+        </div>
+      </div>
+
+      <div class="col-6 card app">
+        <div class="icon"><span>📈</span></div>
+        <div>
+          <h3>Analytics (Cross-Pillar)</h3>
+          <div class="mini">AVAV composite, radar, Sattva, streaks & nudges</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="analytics.html"><button>Open</button></a>
+          <a class="mini" href="analytics.html" target="_blank"><button>New tab ↗</button></a>
+        </div>
+      </div>
+
+      <div class="col-4 card app">
+        <div class="icon"><span>🥗</span></div>
+        <div>
+          <h3>Āhāra</h3>
+          <div class="mini">Food • plate balance • millets • GI/GL</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="Āhāra1.html"><button>Open</button></a>
+          <a class="mini" href="Āhāra1.html" target="_blank"><button>↗</button></a>
+        </div>
+      </div>
+
+      <div class="col-4 card app">
+        <div class="icon"><span>🧘</span></div>
+        <div>
+          <h3>Vihāra</h3>
+          <div class="mini">Sleep • steps • post-meal walks • MVPA</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="Vihāra1.html"><button>Open</button></a>
+          <a class="mini" href="Vihāra1.html" target="_blank"><button>↗</button></a>
+        </div>
+      </div>
+
+      <div class="col-4 card app">
+        <div class="icon"><span>🗣️</span></div>
+        <div>
+          <h3>Āchāra</h3>
+          <div class="mini">Yama–Niyama • speech filter • conduct</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="Āchāra1.html"><button>Open</button></a>
+          <a class="mini" href="Āchāra1.html" target="_blank"><button>↗</button></a>
+        </div>
+      </div>
+
+      <div class="col-6 card app">
+        <div class="icon"><span>🧠</span></div>
+        <div>
+          <h3>Vichāra</h3>
+          <div class="mini">Mood • meditation • thought audit • gratitude</div>
+        </div>
+        <div class="actions">
+          <a class="mini" href="Vichāra1.html"><button>Open</button></a>
+          <a class="mini" href="Vichāra1.html" target="_blank"><button>New tab ↗</button></a>
+        </div>
+      </div>
+
+      <!-- ASCII fallbacks (uncomment if needed)
+      <div class="mini col-12">If your files are named without diacritics, change links like <code>Āhāra1.html</code> → <code>Ahara1.html</code>, <code>Āchāra1.html</code> → <code>Achara1.html</code>, <code>Vihāra1.html</code> → <code>Vihara1.html</code>, <code>Vichāra1.html</code> → <code>Vichara1.html</code>.</div>
+      -->
+    </section>
+
+    <footer>
+      <div class="mini">Tip: Place up to five images in this folder using names like <code>banner-1.jpg</code> … <code>banner-5.jpg</code> (or <code>1.jpg</code>, <code>hero-1.webp</code>, etc.).</div>
+      <div class="mini">© Y-Diet</div>
+    </footer>
+  </div>
+
+<script>
+  const $ = s => document.querySelector(s);
+
+  // ---- Dark mode ----
+  function toggleDark(){
+    document.body.classList.toggle('dark');
+    localStorage.setItem('ydiet_index_dark', document.body.classList.contains('dark')? '1':'0');
+  }
+  (function(){ if(localStorage.getItem('ydiet_index_dark')==='1') document.body.classList.add('dark'); })();
+
+  // ---- Carousel (auto-discover 5 images from current folder) ----
+  const HERO = $('#hero');
+  const DOTS_WRAP = $('#dots');
+  const COUNT = 5;                 // number of slides to try
+  const BASES = ['banner','hero','slide','img','']; // '' enables plain "1.jpg"
+  const EXTS  = ['webp','jpg','jpeg','png','avif'];
+
+  let slides = [];   // DOM nodes for slides
+  let dots = [];     // DOM nodes for dots
+  let active = 0, timer = null;
+
+  function gradient(i){
+    const g = [
+      'linear-gradient(120deg,#bbf7d0,#a7f3d0,#ecfeff)',
+      'linear-gradient(120deg,#e0e7ff,#ede9fe,#cffafe)',
+      'linear-gradient(120deg,#fde68a,#fca5a5,#e9d5ff)'
+    ];
+    return g[i%g.length];
+  }
+
+  function testImage(url){
+    return new Promise(resolve=>{
+      const im = new Image();
+      im.onload = ()=> resolve(true);
+      im.onerror = ()=> resolve(false);
+      im.src = url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now(); // bust cache on file:// sometimes
+    });
+  }
+
+  async function findImageForIndex(n){
+    // Try: banner-n.ext, hero-n.ext, slide-n.ext, img-n.ext, n.ext
+    for(const base of BASES){
+      const nameCore = base ? `${base}-${n}` : `${n}`;
+      for(const ext of EXTS){
+        const url = `${nameCore}.${ext}`;
+        if(await testImage(url)) return url;
+      }
+    }
+    return null; // not found
+  }
+
+  function buildSlide(urlOrNull, i){
+    const slide = document.createElement('div');
+    slide.className = 'slide' + (i===0 ? ' active' : '');
+    const img = document.createElement('div');
+    img.className = 'img';
+    img.style.backgroundImage = urlOrNull ? `url(${urlOrNull})` : gradient(i);
+    slide.appendChild(img);
+    HERO.appendChild(slide);
+    slides.push(slide);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0 ? ' on' : '');
+    dot.setAttribute('role','button');
+    dot.setAttribute('aria-label','Go to slide ' + (i+1));
+    dot.addEventListener('click', ()=> go(i));
+    DOTS_WRAP.appendChild(dot);
+    dots.push(dot);
+  }
+
+  async function initCarousel(){
+    // Build slides dynamically
+    for(let i=1;i<=COUNT;i++){
+      const url = await findImageForIndex(i);
+      buildSlide(url, i-1);
+    }
+    // Interactions
+    HERO.addEventListener('keydown', e=>{
+      if(e.key==='ArrowRight') nextSlide();
+      else if(e.key==='ArrowLeft') prevSlide();
+    });
+    // Basic swipe
+    let startX = 0;
+    HERO.addEventListener('touchstart', e=>{ startX = e.touches[0].clientX; }, {passive:true});
+    HERO.addEventListener('touchend', e=>{
+      const dx = e.changedTouches[0].clientX - startX;
+      if(Math.abs(dx) > 30) (dx < 0 ? nextSlide() : prevSlide());
+    });
+
+    resetTimer();
+  }
+
+  function go(i){
+    if(!slides.length) return;
+    slides[active].classList.remove('active');
+    dots[active].classList.remove('on');
+    active = (i + slides.length) % slides.length;
+    slides[active].classList.add('active');
+    dots[active].classList.add('on');
+    resetTimer();
+  }
+  function nextSlide(){ go(active+1); }
+  function prevSlide(){ go(active-1); }
+  function resetTimer(){ if(timer) clearInterval(timer); timer = setInterval(nextSlide, 5000); }
+
+  initCarousel();
+
+  // ---- Open All ----
+  function openAll(){
+    const targets = [
+      'ADIME.html',
+      'analytics.html',
+      'Āhāra1.html',
+      'Vihāra1.html',
+      'Āchāra1.html',
+      'Vichāra1.html'
+    ];
+    targets.forEach(h=>{ try{ window.open(h, '_blank'); }catch(e){} });
+  }
+</script>
+</body>
+</html>

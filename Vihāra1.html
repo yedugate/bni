@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vihāra (Lifestyle / Rest / Recreation) • Advanced Assessment</title>
+<style>
+  :root{
+    --bg:#f5f8ff; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --accent:#3b82f6; --accent-2:#1e3a8a; --line:#e2e8f0;
+    --good:#166534; --warn:#b45309; --bad:#b91c1c; --pill:#eef2ff
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .wrap{max-width:1260px;margin:auto;padding:24px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#93c5fd,transparent 45%),radial-gradient(circle at 70% 70%,#60a5fa,transparent 45%),var(--card);border:1px solid var(--line)}
+  h1{font-size:20px;margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.primary{background:linear-gradient(135deg,#bfdbfe,#3b82f6);color:#0b1d49;border:none}
+  button:hover{filter:brightness(.98)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 10px;color:var(--accent-2)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .col-12{grid-column:span 12}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-3{grid-column:span 3}
+  .col-2{grid-column:span 2}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;background:#fbfdff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+  textarea{min-height:90px;resize:vertical}
+  details{border:1px dashed var(--line);border-radius:12px;padding:10px;background:#fff}
+  summary{cursor:pointer;font-weight:700;color:var(--accent-2)}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap}
+  .box{background:#fbfdff;border:1px dashed var(--line);padding:10px 12px;border-radius:12px;min-width:170px}
+  .box .big{font-size:18px;font-weight:800}
+  .mini{font-size:11px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f1f5f9}
+  .center{text-align:center}
+  .pill{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--pill);font-size:12px;margin:4px 6px 0 0}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Vihāra (Lifestyle / Rest / Recreation) • Advanced Assessment</h1>
+          <div class="mini">Sleep • Sunlight • Movement • Sedentary • Breath/Relax • Vitals • Derived metrics</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="saveLocal()">Save</button>
+        <button onclick="loadLocal()">Load</button>
+        <button onclick="exportJSON()">Export JSON</button>
+        <button onclick="importJSON()">Import</button>
+        <button onclick="window.print()">Print/PDF</button>
+        <button onclick="resetAll()">Reset</button>
+      </div>
+    </header>
+
+    <!-- CLIENT BASICS -->
+    <section class="card">
+      <h2>Client Basics</h2>
+      <div class="grid">
+        <div class="col-4"><label>Name</label><input id="name" placeholder="e.g., Mr. R. Kumar"></div>
+        <div class="col-2"><label>Age</label><input id="age" type="number"></div>
+        <div class="col-2"><label>Sex</label><select id="sex"><option>Male</option><option>Female</option><option>Intersex</option><option>Prefer not to say</option></select></div>
+        <div class="col-2"><label>Week start</label><input id="week" type="date"></div>
+        <div class="col-2"><label>Timezone</label><input id="tz" placeholder="Asia/Kolkata"></div>
+      </div>
+    </section>
+
+    <!-- SLEEP -->
+    <section class="card">
+      <h2>Sleep</h2>
+      <div class="mini">Auto‑calculates time in bed, sleep duration and efficiency. WASO optional; if blank, assumes 10 min per awakening.</div>
+      <table id="sleep_tbl">
+        <thead>
+          <tr>
+            <th>Day</th><th>Bedtime</th><th>Wake</th><th>Latency (min)</th><th>Awaken (#)</th><th>WASO (min)</th><th>Naps (min)</th><th>Screen‑free (min)</th><th>TIB (h)</th><th>Sleep (h)</th><th>Efficiency (%)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Avg Sleep (h)</div><div class="big" id="avg_sleep">—</div></div>
+        <div class="box"><div class="mini">Avg Efficiency (%)</div><div class="big" id="avg_eff">—</div></div>
+        <div class="box"><div class="mini">Screen‑free ≥60 min (days)</div><div class="big" id="sf60_days">—</div></div>
+      </div>
+    </section>
+
+    <!-- SUNLIGHT & OUTDOOR -->
+    <section class="card">
+      <h2>Sunlight & Outdoor</h2>
+      <table id="sun_tbl">
+        <thead><tr><th>Day</th><th>AM Sunlight (min)</th><th>Outdoor time (min)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">AM Sunlight avg (min)</div><div class="big" id="sun_avg">—</div></div>
+        <div class="box"><div class="mini">Outdoor avg (min)</div><div class="big" id="out_avg">—</div></div>
+      </div>
+    </section>
+
+    <!-- MOVEMENT & WALKS -->
+    <section class="card">
+      <h2>Movement & Walks</h2>
+      <table id="move_tbl">
+        <thead>
+          <tr>
+            <th>Day</th><th>Steps</th><th>Walk after Lunch</th><th>Walk after Dinner</th><th>Sitting (h)</th><th>Longest sit (min)</th><th>Pranayama (min)</th><th>NSDR/Relax (min)</th><th>Resting HR</th><th>HRV (ms)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Post‑meal walks adherence</div><div class="big" id="walk_adherence">—</div></div>
+        <div class="box"><div class="mini">Sedentary ratio (avg)</div><div class="big" id="sed_ratio">—</div></div>
+        <div class="box"><div class="mini">Steps avg</div><div class="big" id="steps_avg">—</div></div>
+      </div>
+    </section>
+
+    <!-- EXERCISE SESSIONS -->
+    <section class="card">
+      <h2>Exercise Sessions</h2>
+      <div class="mini">Log workouts with RPE (0–10). MVPA = Moderate min + 2× Vigorous min. Strength frequency counts sessions where Type is Strength/Weights/Resistance.</div>
+      <div class="grid">
+        <div class="col-12 right"><button onclick="addSessionRow()">+ Add session</button></div>
+        <div class="col-12">
+          <table id="ex_tbl">
+            <thead><tr><th>Date</th><th>Type</th><th>Minutes</th><th>RPE (0–10)</th><th>Notes</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Weekly MVPA (eqv min)</div><div class="big" id="mvpa">—</div></div>
+        <div class="box"><div class="mini">Strength sessions/week</div><div class="big" id="strength_wk">—</div></div>
+        <div class="box"><div class="mini">Flex/Yoga minutes</div><div class="big" id="yoga_min">—</div></div>
+        <div class="box"><div class="mini">Training load (min×RPE)</div><div class="big" id="load_sum">—</div></div>
+      </div>
+    </section>
+
+    <!-- VITALS: STOP-BANG -->
+    <section class="card">
+      <h2>Snoring / STOP‑BANG (quick screen)</h2>
+      <div class="mini">Check items that apply (simple flag). Score 0–8 → Low (0–2), Interm (3–4), High (5–8).</div>
+      <div class="grid">
+        <div class="col-12">
+          <label class="pill"><input id="sb_S" type="checkbox" onchange="recalcAll()"> S: Snore loudly</label>
+          <label class="pill"><input id="sb_T" type="checkbox" onchange="recalcAll()"> T: Daytime tired</label>
+          <label class="pill"><input id="sb_O" type="checkbox" onchange="recalcAll()"> O: Observed apnea</label>
+          <label class="pill"><input id="sb_P" type="checkbox" onchange="recalcAll()"> P: High BP</label>
+          <label class="pill"><input id="sb_B" type="checkbox" onchange="recalcAll()"> B: BMI > 35</label>
+          <label class="pill"><input id="sb_A" type="checkbox" onchange="recalcAll()"> A: Age > 50</label>
+          <label class="pill"><input id="sb_N" type="checkbox" onchange="recalcAll()"> N: Neck > 40 cm</label>
+          <label class="pill"><input id="sb_G" type="checkbox" onchange="recalcAll()"> G: Male</label>
+        </div>
+        <div class="col-3"><label>STOP‑BANG score</label><input id="sb_score" readonly></div>
+        <div class="col-3"><label>OSA risk</label><input id="sb_risk" readonly></div>
+      </div>
+    </section>
+
+    <!-- DERIVED SUMMARY -->
+    <section class="card">
+      <h2>Derived (Vihāra)</h2>
+      <div class="kpi">
+        <div class="box"><div class="mini">Sleep efficiency (avg)</div><div class="big" id="kpi_eff">—</div></div>
+        <div class="box"><div class="mini">Walk adherence (%)</div><div class="big" id="kpi_walk">—</div></div>
+        <div class="box"><div class="mini">Weekly MVPA (eqv)</div><div class="big" id="kpi_mvpa">—</div></div>
+        <div class="box"><div class="mini">Strength frequency (wk)</div><div class="big" id="kpi_strength">—</div></div>
+        <div class="box"><div class="mini">Sedentary ratio</div><div class="big" id="kpi_sed">—</div></div>
+        <div class="box"><div class="mini">Circadian regularity</div><div class="big" id="kpi_circ">—</div></div>
+      </div>
+    </section>
+
+    <!-- FOOT -->
+    <section class="card">
+      <h2>Data I/O</h2>
+      <div class="mini">Export/Import preserves all logs, sessions and derived metrics will recompute on load.</div>
+    </section>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  if($("week")) $("week").value = todayISO();
+
+  // ---------- Build tables ----------
+  ;(function buildSleep(){
+    const tb=$('sleep_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th>${d}</th>
+        <td><input id="sl_bed_${i}" type="time" onchange="recalcAll()"></td>
+        <td><input id="sl_wake_${i}" type="time" onchange="recalcAll()"></td>
+        <td><input id="sl_lat_${i}" type="number" min="0" value="0" oninput="recalcAll()"></td>
+        <td><input id="sl_aw_${i}" type="number" min="0" value="0" oninput="recalcAll()"></td>
+        <td><input id="sl_waso_${i}" type="number" min="0" placeholder="(opt)" oninput="recalcAll()"></td>
+        <td><input id="sl_nap_${i}" type="number" min="0" value="0" oninput="recalcAll()"></td>
+        <td><input id="sl_sf_${i}" type="number" min="0" value="0" oninput="recalcAll()"></td>
+        <td class="center" id="sl_tib_${i}">—</td>
+        <td class="center" id="sl_dur_${i}">—</td>
+        <td class="center" id="sl_eff_${i}">—</td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  ;(function buildSun(){
+    const tb=$('sun_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th>${d}</th>
+        <td><input id="sun_am_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="sun_out_${i}" type="number" min="0" oninput="recalcAll()"></td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  ;(function buildMove(){
+    const tb=$('move_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th>${d}</th>
+        <td><input id="mv_steps_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td class="center"><input id="mv_wl_${i}" type="checkbox" onchange="recalcAll()"></td>
+        <td class="center"><input id="mv_wd_${i}" type="checkbox" onchange="recalcAll()"></td>
+        <td><input id="mv_sit_${i}" type="number" min="0" step="0.1" oninput="recalcAll()"></td>
+        <td><input id="mv_long_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="mv_pran_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="mv_nsdr_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="mv_hr_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="mv_hrv_${i}" type="number" min="0" oninput="recalcAll()"></td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  // Exercise sessions table
+  function addSessionRow(obj={}){
+    const tb=$('ex_tbl').querySelector('tbody');
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td><input class="ex_d" type="date" value="${obj.d||todayISO()}"/></td>
+      <td><input class="ex_t" placeholder="Cardio / Strength / Yoga / HIIT" value="${obj.t||''}"/></td>
+      <td><input class="ex_m" type="number" min="0" value="${obj.m||''}" oninput="recalcAll()"/></td>
+      <td><input class="ex_r" type="number" min="0" max="10" value="${obj.r||''}" oninput="recalcAll()"/></td>
+      <td><input class="ex_n" placeholder="Notes" value="${obj.n||''}"/></td>
+      <td><button onclick="this.closest('tr').remove(); recalcAll();">Remove</button></td>`;
+    tb.appendChild(tr);
+    recalcAll();
+  }
+
+  // ---------- Save/Load/Export/Import ----------
+  function collect(){
+    const ids=['name','age','sex','week','tz']; const o={}; ids.forEach(id=>{ const el=$(id); if(!el) return; o[id]=el.value; });
+    // sleep
+    o.sleep = days.map((_,i)=>({ bed:$('#sl_bed_'+i).value, wake:$('#sl_wake_'+i).value, lat:+($('#sl_lat_'+i).value||0), aw:+($('#sl_aw_'+i).value||0), waso:$('#sl_waso_'+i).value? +$('#sl_waso_'+i).value : null, nap:+($('#sl_nap_'+i).value||0), sf:+($('#sl_sf_'+i).value||0) }));
+    // sun
+    o.sun = days.map((_,i)=>({ am:+($('#sun_am_'+i).value||0), out:+($('#sun_out_'+i).value||0) }));
+    // movement
+    o.move = days.map((_,i)=>({ steps:+($('#mv_steps_'+i).value||0), wl:$('#mv_wl_'+i).checked, wd:$('#mv_wd_'+i).checked, sit:+($('#mv_sit_'+i).value||0), longest:+($('#mv_long_'+i).value||0), pran:+($('#mv_pran_'+i).value||0), nsdr:+($('#mv_nsdr_'+i).value||0), hr:+($('#mv_hr_'+i).value||0), hrv:+($('#mv_hrv_'+i).value||0) }));
+    // sessions
+    o.ex = Array.from($('#ex_tbl').querySelector('tbody').children).map(tr=>({ d: tr.querySelector('.ex_d').value, t: tr.querySelector('.ex_t').value, m:+(tr.querySelector('.ex_m').value||0), r:+(tr.querySelector('.ex_r').value||0), n: tr.querySelector('.ex_n').value }));
+    // STOP-BANG
+    o.sb = ['S','T','O','P','B','A','N','G'].reduce((acc,k)=>{ acc[k]=$('sb_'+k).checked; return acc; },{});
+    return o;
+  }
+
+  function apply(o){
+    const ids=['name','age','sex','week','tz']; (o||{}); ids.forEach(id=>{ if($(id)&&o[id]!==undefined) $(id).value=o[id]; });
+    if(o.sleep){ o.sleep.forEach((r,i)=>{ $('#sl_bed_'+i).value=r.bed||''; $('#sl_wake_'+i).value=r.wake||''; $('#sl_lat_'+i).value=r.lat||0; $('#sl_aw_'+i).value=r.aw||0; $('#sl_waso_'+i).value=(r.waso!==null&&r.waso!==undefined)? r.waso:''; $('#sl_nap_'+i).value=r.nap||0; $('#sl_sf_'+i).value=r.sf||0; }); }
+    if(o.sun){ o.sun.forEach((r,i)=>{ $('#sun_am_'+i).value=r.am||0; $('#sun_out_'+i).value=r.out||0; }); }
+    if(o.move){ o.move.forEach((r,i)=>{ $('#mv_steps_'+i).value=r.steps||0; $('#mv_wl_'+i).checked=!!r.wl; $('#mv_wd_'+i).checked=!!r.wd; $('#mv_sit_'+i).value=r.sit||0; $('#mv_long_'+i).value=r.longest||0; $('#mv_pran_'+i).value=r.pran||0; $('#mv_nsdr_'+i).value=r.nsdr||0; $('#mv_hr_'+i).value=r.hr||0; $('#mv_hrv_'+i).value=r.hrv||0; }); }
+    if(o.ex){ const tb=$('ex_tbl').querySelector('tbody'); tb.innerHTML=''; o.ex.forEach(r=>addSessionRow(r)); }
+    if(o.sb){ ['S','T','O','P','B','A','N','G'].forEach(k=>{ const el=$('sb_'+k); if(el) el.checked=!!o.sb[k]; }); }
+    recalcAll(); alert('Loaded.');
+  }
+
+  function saveLocal(){ localStorage.setItem('vihara_adv_lrr', JSON.stringify(collect())); alert('Saved to your browser.'); }
+  function loadLocal(){ const txt=localStorage.getItem('vihara_adv_lrr'); if(!txt){ alert('No saved data.'); return;} apply(JSON.parse(txt)); }
+  function exportJSON(){ const a=document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(collect(),null,2)); a.download='vihara_adv_lrr.json'; a.click(); }
+  function importJSON(){ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ apply(JSON.parse(fr.result)); } catch(e){ alert('Invalid JSON'); } }; fr.readAsText(f); }; i.click(); }
+  function resetAll(){ if(confirm('Reset all fields?')) location.reload(); }
+
+  // ---------- Calculations ----------
+  function t2m(t){ if(!t) return null; const [H,M]=t.split(':').map(Number); return H*60+M; }
+  function tibMins(bed,wake){ if(bed==null||wake==null) return null; let m=wake-bed; if(m<=0) m+=24*60; return m; }
+  function avg(arr){ const f=arr.filter(x=>x===0||!!x); if(!f.length) return null; return f.reduce((a,b)=>a+b,0)/f.length; }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function recalcSleep(){
+    const effs=[], slps=[], sf60=[]; let sleepSum=0;
+    days.forEach((_,i)=>{
+      const bed=t2m($('#sl_bed_'+i).value), wake=t2m($('#sl_wake_'+i).value);
+      const lat=+($('#sl_lat_'+i).value||0), aw=+($('#sl_aw_'+i).value||0); let waso=$('#sl_waso_'+i).value? +$('#sl_waso_'+i).value : null; if(waso==null) waso = aw*10; // default 10 min/awakening
+      const tib=tibMins(bed,wake); const sleep = (tib!=null)? Math.max(0,(tib - lat - (waso||0))): null; // minutes
+      const eff = (tib&&sleep!=null)? clamp(Math.round((sleep/tib)*100),0,100): null;
+      $('#sl_tib_'+i).textContent = tib!=null? (tib/60).toFixed(1): '—';
+      $('#sl_dur_'+i).textContent = sleep!=null? (sleep/60).toFixed(2): '—';
+      $('#sl_eff_'+i).textContent = (eff!=null)? eff+'%':'—';
+      if(eff!=null) effs.push(eff); if(sleep!=null) { slps.push(sleep/60); sleepSum+=sleep/60; }
+      const sf=+($('#sl_sf_'+i).value||0); if(sf>=60) sf60.push(1);
+    });
+    $('#avg_sleep').textContent = slps.length? (avg(slps)).toFixed(2): '—';
+    $('#avg_eff').textContent = effs.length? Math.round(avg(effs))+'%':'—';
+    $('#sf60_days').textContent = sf60.length ? sf60.length+'/7' : '0/7';
+    $('#kpi_eff').textContent = $('#avg_eff').textContent;
+  }
+
+  function recalcSun(){
+    const am=[], out=[]; days.forEach((_,i)=>{ am.push(+($('#sun_am_'+i).value||0)); out.push(+($('#sun_out_'+i).value||0)); });
+    const amA = avg(am)||0, outA = avg(out)||0; $('#sun_avg').textContent = Math.round(amA); $('#out_avg').textContent = Math.round(outA);
+  }
+
+  function recalcMove(){
+    const steps=[], sit=[], sleepH=[]; let wl=0, wd=0; let pran=0, nsdr=0;
+    days.forEach((_,i)=>{
+      steps.push(+($('#mv_steps_'+i).value||0)); sit.push(+($('#mv_sit_'+i).value||0));
+      if($('#mv_wl_'+i).checked) wl++; if($('#mv_wd_'+i).checked) wd++;
+      pran += +($('#mv_pran_'+i).value||0); nsdr += +($('#mv_nsdr_'+i).value||0);
+      const sd = parseFloat($('#sl_dur_'+i).textContent)||0; sleepH.push(sd);
+    });
+    const stepsA = avg(steps)||0; $('#steps_avg').textContent = Math.round(stepsA);
+    const totalWalks = wl+wd; const adh = Math.round((totalWalks/14)*100);
+    $('#walk_adherence').textContent = `${totalWalks}/14 • ${adh}%`; $('#kpi_walk').textContent = `${adh}%`;
+
+    // Sedentary ratio = sitting / waking hours (avg across days)
+    const sedRatios = sit.map((s,i)=>{ const wake = Math.max(1, 24 - (sleepH[i]||0)); return clamp(s/wake,0,1); });
+    const sedA = avg(sedRatios); $('#sed_ratio').textContent = sedA!=null? sedA.toFixed(2) : '—'; $('#kpi_sed').textContent = $('#sed_ratio').textContent;
+  }
+
+  function recalcEx(){
+    const rows=Array.from($('#ex_tbl').querySelector('tbody').children);
+    let mod=0, vig=0, str=0, yoga=0, load=0;
+    rows.forEach(tr=>{
+      const t=(tr.querySelector('.ex_t').value||'').toLowerCase();
+      const m=+(tr.querySelector('.ex_m').value||0); const r=+(tr.querySelector('.ex_r').value||0);
+      if(r>=7) vig += m; else if(r>=4) mod += m; // light otherwise
+      if(t.includes('strength')||t.includes('weight')||t.includes('resistance')) str++;
+      if(t.includes('yoga')||t.includes('flex')) yoga += m;
+      load += (m*r);
+    });
+    const mvpa = Math.round(mod + 2*vig);
+    $('#mvpa').textContent = mvpa; $('#kpi_mvpa').textContent = mvpa;
+    $('#strength_wk').textContent = str; $('#kpi_strength').textContent = str;
+    $('#yoga_min').textContent = yoga; $('#load_sum').textContent = load;
+  }
+
+  function recalcSTOPBANG(){
+    const items=['S','T','O','P','B','A','N','G'];
+    const score = items.map(k=> $('sb_'+k).checked?1:0).reduce((a,b)=>a+b,0);
+    const risk = (score<=2)? 'Low' : (score<=4? 'Intermediate' : 'High');
+    $('#sb_score').value = score; $('#sb_risk').value = risk;
+  }
+
+  function recalcCircadian(){
+    // Regularity based on bedtime and wake time dispersion (avg absolute deviation, minutes)
+    const beds=[], wakes=[]; days.forEach((_,i)=>{ const b=t2m($('#sl_bed_'+i).value); const w=t2m($('#sl_wake_'+i).value); if(b!=null) beds.push(b); if(w!=null) wakes.push(w); });
+    const dev = arr => { if(!arr.length) return null; const med = [...arr].sort((a,b)=>a-b)[Math.floor(arr.length/2)]; const devs = arr.map(x=> Math.min(Math.abs(x-med), 1440-Math.abs(x-med))); return avg(devs); };
+    const bDev = dev(beds); const wDev = dev(wakes);
+    if(bDev==null && wDev==null){ $('#kpi_circ').textContent='—'; return; }
+    const meanDev = avg([bDev||0, wDev||0]);
+    const score = clamp(100 - (meanDev||0), 0, 100); // 0–100 where 0=±100+ min dispersion
+    $('#kpi_circ').textContent = `${Math.round(score)} • ±${Math.round(meanDev||0)}m`;
+  }
+
+  function recalcAll(){ recalcSleep(); recalcSun(); recalcMove(); recalcEx(); recalcSTOPBANG(); recalcCircadian(); }
+
+  // Init
+  recalcAll();
+</script>
+</body>
+</html>

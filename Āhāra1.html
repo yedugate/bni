@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Āhāra (Food) • Advanced Assessment</title>
+<style>
+  :root{
+    --bg:#f6fbf7; --card:#ffffff; --ink:#1b2b21; --muted:#5a6b5f; --accent:#22c55e; --accent-2:#065f46; --line:#d9e7dd;
+    --good:#2e7d32; --warn:#ed6c02; --bad:#c62828; --pill:#eefbf3
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .wrap{max-width:1260px;margin:auto;padding:24px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#86efac,transparent 45%),radial-gradient(circle at 70% 70%,#34d399,transparent 45%),var(--card);border:1px solid var(--line)}
+  h1{font-size:20px;margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.primary{background:linear-gradient(135deg,#bbf7d0,#34d399);color:#083b2b;border:none}
+  button:hover{filter:brightness(.98)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 10px;color:var(--accent-2)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .col-12{grid-column:span 12}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-3{grid-column:span 3}
+  .col-2{grid-column:span 2}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;background:#fbfdff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+  textarea{min-height:90px;resize:vertical}
+  details{border:1px dashed var(--line);border-radius:12px;padding:10px;background:#fff}
+  summary{cursor:pointer;font-weight:700;color:var(--accent-2)}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap}
+  .box{background:#fbfdff;border:1px dashed var(--line);padding:10px 12px;border-radius:12px;min-width:160px}
+  .box .big{font-size:18px;font-weight:800}
+  .mini{font-size:11px;color:var(--muted)}
+  .pill{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--pill);font-size:12px;margin:4px 6px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f1faf2}
+  .center{text-align:center}
+  .imgprev{max-width:100%;max-height:160px;border:1px dashed var(--line);border-radius:10px;display:block;margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Āhāra (Food) • Advanced Assessment</h1>
+          <div class="mini">Meal timing & composition • quality & mindfulness • digestive cues • specials • allergens • derived Yuktāhāra</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="saveLocal()">Save</button>
+        <button onclick="loadLocal()">Load</button>
+        <button onclick="exportJSON()">Export JSON</button>
+        <button onclick="importJSON()">Import</button>
+        <button onclick="window.print()">Print/PDF</button>
+        <button onclick="resetAll()">Reset</button>
+      </div>
+    </header>
+
+    <!-- CLIENT BASICS -->
+    <section class="card">
+      <h2>Client Basics</h2>
+      <div class="grid">
+        <div class="col-4"><label>Name</label><input id="name" placeholder="e.g., Mr. R. Kumar"></div>
+        <div class="col-2"><label>Age</label><input id="age" type="number"></div>
+        <div class="col-2"><label>Sex</label><select id="sex"><option>Male</option><option>Female</option><option>Intersex</option><option>Prefer not to say</option></select></div>
+        <div class="col-2"><label>Date</label><input id="date" type="date"></div>
+        <div class="col-2"><label>Body weight (kg)</label><input id="bw" type="number" step="0.1"></div>
+      </div>
+    </section>
+
+    <!-- DAILY OVERVIEW -->
+    <section class="card">
+      <h2>Daily Overview</h2>
+      <div class="grid">
+        <div class="col-2"><label>First bite (time)</label><input id="first_bite" type="time" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Breakfast time</label><input id="t_breakfast" type="time" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Lunch time</label><input id="t_lunch" type="time" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Dinner time</label><input id="t_dinner" type="time" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Eating window (h)</label><input id="eat_window" readonly></div>
+        <div class="col-2"><label>Fasting type</label><select id="fasting" onchange="recalcDerived()"><option>None</option><option>14:10</option><option>16:8</option></select></div>
+      </div>
+    </section>
+
+    <!-- MEAL CARDS -->
+    <section class="card">
+      <h2>Meal Composition & Quality</h2>
+      <div class="mini">Fill for each meal. Veg ½‑plate ≈ ≥2 cups veg/fruit. Protein serving ≈ 1/2 cup dal/sprouts, 1 cup curd, 1 egg.</div>
+      <div id="meals"></div>
+    </section>
+
+    <!-- SPECIALS & ALLERGENS -->
+    <section class="card">
+      <h2>Specials & Allergens</h2>
+      <div class="grid">
+        <div class="col-3"><label>Caffeine units (cups coffee/tea)</label><input id="caffeine" type="number" oninput="recalcDerived()"></div>
+        <div class="col-3"><label>Alcohol units</label><input id="alcohol" type="number" oninput="recalcDerived()"></div>
+        <div class="col-6"><label>Supplements (text)</label><input id="supps" placeholder="e.g., Vit‑D weekly, B12 monthly"></div>
+        <div class="col-12"><label>Allergens/Triggers</label>
+          <div class="pill"><label><input id="alg_gluten" type="checkbox" onchange="recalcDerived()"> Gluten</label></div>
+          <div class="pill"><label><input id="alg_dairy" type="checkbox" onchange="recalcDerived()"> Dairy</label></div>
+          <div class="pill"><label><input id="alg_night" type="checkbox" onchange="recalcDerived()"> Nightshades</label></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEEKLY REGULARITY -->
+    <section class="card">
+      <h2>7‑day Meal Regularity</h2>
+      <div class="mini">Tick anchors met on time (BF/Lunch/Dinner). Derived regularity = anchors/21.</div>
+      <table id="reg_tbl"><thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Total</th></tr></thead><tbody></tbody></table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Anchors met</div><div class="big" id="reg_tot">—</div></div>
+        <div class="box"><div class="mini">Meal regularity (%)</div><div class="big" id="reg_pct">—</div></div>
+      </div>
+    </section>
+
+    <!-- DERIVED -->
+    <section class="card">
+      <h2>Derived Metrics</h2>
+      <div class="kpi">
+        <div class="box"><div class="mini">Hydration (L/day)</div><div class="big" id="kpi_hyd">—</div></div>
+        <div class="box"><div class="mini">Veg ½‑plate compliance</div><div class="big" id="kpi_veg">—</div></div>
+        <div class="box"><div class="mini">% Ultra‑processed meals</div><div class="big" id="kpi_upf">—</div></div>
+        <div class="box"><div class="mini">Yuktāhāra Score (0–100)</div><div class="big" id="kpi_yukta">—</div></div>
+      </div>
+      <details style="margin-top:10px"><summary>Score breakdown</summary>
+        <ul id="score_breakdown" class="mini" style="line-height:1.5"></ul>
+      </details>
+    </section>
+
+    <!-- SUMMARY STRIP -->
+    <section class="card">
+      <h2>At‑a‑glance</h2>
+      <div class="kpi">
+        <div class="box"><div class="mini">Eating window</div><div class="big" id="kpi_eatw">—</div></div>
+        <div class="box"><div class="mini">Sattva/Rajas/Tamas tags</div><div class="big" id="kpi_srt">—</div></div>
+        <div class="box"><div class="mini">Digestive cues (avg)</div><div class="big" id="kpi_dig">—</div></div>
+        <div class="box"><div class="mini">Mindful eating score</div><div class="big" id="kpi_mind">—</div></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  if($("date")) $("date").value = todayISO();
+
+  const MILLETS=['Brown rice','Ragi (kezhvaragu)','Kambu (pearl millet)','Cholam (sorghum)','Samai (little millet)','Thinai (foxtail)','Varagu (kodo)','Kuthiraivali (barnyard)','Panivaragu (proso)'];
+
+  // ---------- Meal cards ----------
+  const MEAL_IDS=[
+    {key:'breakfast', label:'Breakfast'},
+    {key:'lunch', label:'Lunch'},
+    {key:'dinner', label:'Dinner'}
+  ];
+
+  function mealCardHTML(key,label){
+    const dlId = key+'_grains';
+    return `
+    <details open>
+      <summary>${label}</summary>
+      <div class="grid">
+        <div class="col-8"><label>Food list (type) or notes</label><textarea id="${key}_foods" placeholder="e.g., 2 idli + sambar; salad"></textarea></div>
+        <div class="col-4"><label>Photo (optional)</label>
+          <input id="${key}_photo" type="file" accept="image/*" onchange="previewImg('${key}')"/>
+          <img id="${key}_preview" class="imgprev" alt=""/>
+        </div>
+        <div class="col-2"><label>Veg/Fruit (cups)</label><input id="${key}_veg" type="number" step="0.1" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Whole grains (servings)</label><input id="${key}_wg" type="number" step="0.1" oninput="recalcDerived()"></div>
+        <div class="col-4"><label>Whole grain type</label>
+          <input id="${key}_wgtype" list="${dlId}" placeholder="e.g., Samai/Thinai/Brown rice"/>
+          <datalist id="${dlId}">${MILLETS.map(x=>`<option value="${x}"></option>`).join('')}</datalist>
+        </div>
+        <div class="col-2"><label>Pulses/Dairy/Eggs (servings)</label><input id="${key}_pro" type="number" step="0.1" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Fats (tsp)</label><input id="${key}_fat" type="number" step="0.1" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Water (ml)</label><input id="${key}_water" type="number" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Quality</label>
+          <select id="${key}_quality" onchange="recalcDerived()"><option>Fresh</option><option>Reheated</option><option>Ultra‑processed</option></select>
+        </div>
+        <div class="col-2"><label>Sattva/Rajas/Tamas</label>
+          <select id="${key}_srt" onchange="recalcDerived()"><option>Sattva</option><option>Rajas</option><option>Tamas</option></select>
+        </div>
+        <div class="col-2"><label>Spice level</label>
+          <select id="${key}_spice" onchange="recalcDerived()"><option>Mild</option><option>Medium</option><option>Hot</option></select>
+        </div>
+        <div class="col-2"><label>Pre‑bite pause</label>
+          <select id="${key}_pause" onchange="recalcDerived()"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="col-2"><label>Hunger pre (1–10)</label><input id="${key}_hun" type="number" min="1" max="10" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Satiety post (1–10)</label><input id="${key}_sat" type="number" min="1" max="10" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Pace</label>
+          <select id="${key}_pace" onchange="recalcDerived()"><option>Slow</option><option selected>Normal</option><option>Fast</option></select>
+        </div>
+        <div class="col-2"><label>Bloating (0–3)</label><input id="${key}_bloat" type="number" min="0" max="3" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Heartburn (0–3)</label><input id="${key}_hb" type="number" min="0" max="3" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Allergens</label>
+          <select id="${key}_alg" onchange="recalcDerived()"><option>None</option><option>Gluten</option><option>Dairy</option><option>Nightshade</option></select>
+        </div>
+      </div>
+    </details>`;
+  }
+
+  function buildMeals(){
+    const wrap = $("meals"); wrap.innerHTML='';
+    MEAL_IDS.forEach(m=>{ const sec=document.createElement('div'); sec.innerHTML=mealCardHTML(m.key,m.label); wrap.appendChild(sec); });
+    // Daily bowel section (once per day)
+    const bowel=document.createElement('div'); bowel.innerHTML=`
+      <div class="grid" style="margin-top:12px">
+        <div class="col-2"><label>Bristol stool (1–7)</label><input id="bowel_bristol" type="number" min="1" max="7" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Stool frequency (per day)</label><input id="bowel_freq" type="number" step="0.1" oninput="recalcDerived()"></div>
+        <div class="col-2"><label>Other water (ml)</label><input id="water_other" type="number" oninput="recalcDerived()" placeholder="outside meals"></div>
+      </div>`; wrap.appendChild(bowel);
+  }
+
+  function previewImg(key){
+    const file = $(key+"_photo").files[0]; const img=$(key+"_preview"); if(!file){ img.src=''; return; }
+    const fr=new FileReader(); fr.onload=()=>{ img.src=fr.result; }; fr.readAsDataURL(file);
+  }
+
+  // ---------- Regularity table ----------
+  (function buildReg(){
+    const tb=$("reg_tbl").querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th>${d}</th>
+        <td class="center"><input type="checkbox" id="r_${i}_b" onchange="recalcRegularity()"></td>
+        <td class="center"><input type="checkbox" id="r_${i}_l" onchange="recalcRegularity()"></td>
+        <td class="center"><input type="checkbox" id="r_${i}_d" onchange="recalcRegularity()"></td>
+        <td id="r_tot_${i}">0/3</td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  // ---------- Save/Load ----------
+  function collect(){
+    const base=['name','age','sex','date','bw','first_bite','t_breakfast','t_lunch','t_dinner','eat_window','fasting','caffeine','alcohol','supps','alg_gluten','alg_dairy','alg_night','bowel_bristol','bowel_freq','water_other'];
+    const o={}; base.forEach(id=>{ const el=$(id); if(!el) return; if(el.type==='checkbox') o[id]=el.checked; else o[id]=el.value; });
+    o.meals = MEAL_IDS.map(m=>({
+      key:m.key,
+      foods:$(m.key+'_foods').value,
+      veg:+($(m.key+'_veg').value||0),
+      wg:+($(m.key+'_wg').value||0),
+      wgtype:$(m.key+'_wgtype').value,
+      pro:+($(m.key+'_pro').value||0),
+      fat:+($(m.key+'_fat').value||0),
+      water:+($(m.key+'_water').value||0),
+      quality:$(m.key+'_quality').value,
+      srt:$(m.key+'_srt').value,
+      spice:$(m.key+'_spice').value,
+      pause:$(m.key+'_pause').value,
+      hun:+($(m.key+'_hun').value||0),
+      sat:+($(m.key+'_sat').value||0),
+      pace:$(m.key+'_pace').value,
+      bloat:+($(m.key+'_bloat').value||0),
+      hb:+($(m.key+'_hb').value||0),
+      alg:$(m.key+'_alg').value,
+      photo:$(m.key+'_preview').src||''
+    }));
+    o.reg = days.map((_,i)=>({b:$('#r_'+i+'_b').checked,l:$('#r_'+i+'_l').checked,d:$('#r_'+i+'_d').checked}));
+    return o;
+  }
+  function apply(o){
+    const base=['name','age','sex','date','bw','first_bite','t_breakfast','t_lunch','t_dinner','eat_window','fasting','caffeine','alcohol','supps','alg_gluten','alg_dairy','alg_night','bowel_bristol','bowel_freq','water_other'];
+    (o||{}); base.forEach(id=>{ const el=$(id); if(!el||!(id in o)) return; if(el.type==='checkbox') el.checked=!!o[id]; else el.value=o[id]; });
+    if(o.meals){ o.meals.forEach(r=>{ ['foods','veg','wg','wgtype','pro','fat','water','quality','srt','spice','pause','hun','sat','pace','bloat','hb','alg'].forEach(f=>{ const el=$(r.key+'_'+f); if(!el) return; el.value = (r[f]!==undefined&&r[f]!==null)? r[f] : el.value; }); if(r.photo){ $(r.key+'_preview').src=r.photo; } }); }
+    if(o.reg){ o.reg.forEach((row,i)=>{ $('#r_'+i+'_b').checked=!!row.b; $('#r_'+i+'_l').checked=!!row.l; $('#r_'+i+'_d').checked=!!row.d; }); }
+    recalcAll(); alert('Loaded.');
+  }
+  function saveLocal(){ localStorage.setItem('ahara_advanced', JSON.stringify(collect())); alert('Saved to your browser.'); }
+  function loadLocal(){ const txt=localStorage.getItem('ahara_advanced'); if(!txt){ alert('No saved data.'); return;} apply(JSON.parse(txt)); }
+  function exportJSON(){ const a=document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(collect(),null,2)); a.download='ahara_advanced.json'; a.click(); }
+  function importJSON(){ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ apply(JSON.parse(fr.result)); } catch(e){ alert('Invalid JSON'); } }; fr.readAsText(f); }; i.click(); }
+  function resetAll(){ if(confirm('Reset all fields?')) location.reload(); }
+
+  // ---------- Helpers ----------
+  function minsFromTime(t){ if(!t) return null; const [H,M]=t.split(':').map(Number); return H*60+M; }
+  function diffMins(start,end){ if(start==null||end==null) return null; let m=end-start; if(m<0) m+=24*60; return m; }
+
+  // ---------- Derived ----------
+  function recalcEatingWindow(){
+    const fb=minsFromTime($('#first_bite').value);
+    const t1=minsFromTime($('#t_breakfast').value);
+    const t2=minsFromTime($('#t_lunch').value);
+    const t3=minsFromTime($('#t_dinner').value);
+    const times=[fb,t1,t2,t3].filter(v=>v!=null);
+    if(!times.length){ $('#eat_window').value=''; $('#kpi_eatw').textContent='—'; return; }
+    const minT=Math.min(...times), maxT=Math.max(...times);
+    const h = (diffMins(minT,maxT)/60).toFixed(1);
+    $('#eat_window').value=h; $('#kpi_eatw').textContent = h+' h';
+  }
+
+  function recalcRegularity(){
+    let tot=0; for(let i=0;i<7;i++){ const b=$('#r_'+i+'_b').checked?1:0, l=$('#r_'+i+'_l').checked?1:0, d=$('#r_'+i+'_d').checked?1:0; const day=b+l+d; tot+=day; $('#r_tot_'+i).textContent = `${day}/3`; }
+    $('#reg_tot').textContent = `${tot}/21`; $('#reg_pct').textContent = Math.round(tot/21*100)+'%';
+  }
+
+  function recalcDerived(){
+    recalcEatingWindow();
+    // hydration
+    let water = +($('#water_other').value||0);
+    MEAL_IDS.forEach(m=>{ water += +( $(m.key+'_water').value||0 ); });
+    const L = water? (water/1000).toFixed(2) : '0.00'; $('#kpi_hyd').textContent = L;
+
+    // SRT distribution
+    const srt=MEAL_IDS.map(m=>$(m.key+'_srt').value); const c=(x)=>srt.filter(v=>v===x).length; $('#kpi_srt').textContent = `S${c('Sattva')}/R${c('Rajas')}/T${c('Tamas')}`;
+
+    // UPF percent
+    const qual=MEAL_IDS.map(m=>$(m.key+'_quality').value); const any=qual.filter(Boolean).length; const upf=qual.filter(v=>v==='Ultra‑processed').length; const upfPct = any? Math.round(upf/any*100):0; $('#kpi_upf').textContent = any? upfPct+'%':'—';
+
+    // Veg half-plate % (>=2 cups)
+    const vegs=MEAL_IDS.map(m=> +( $(m.key+'_veg').value||0 ) ); const mealsCount=MEAL_IDS.length; const vegOK = vegs.filter(v=>v>=2).length; const vegPct = Math.round(vegOK/mealsCount*100); $('#kpi_veg').textContent = `${vegPct}%`;
+
+    // Digestive cues avg
+    const bloat = avg(MEAL_IDS.map(m=> +( $(m.key+'_bloat').value||0 )));
+    const hb    = avg(MEAL_IDS.map(m=> +( $(m.key+'_hb').value||0 )));
+    const br    = +($('#bowel_bristol').value||0) || null; const brTxt = br? `B${br}`:'B—';
+    $('#kpi_dig').textContent = `${(bloat??'—')} / ${(hb??'—')} • ${brTxt}`;
+
+    // Mindful eating score (0–10 proxy)
+    const mindScores = MEAL_IDS.map(m=>{
+      const pause = $(m.key+'_pause').value==='Yes';
+      const pace  = $(m.key+'_pace').value;
+      const hun= +( $(m.key+'_hun').value||0 ), sat= +( $(m.key+'_sat').value||0 );
+      let s=0; if(pause) s+=3; if(pace==='Slow') s+=3; else if(pace==='Normal') s+=2; if(hun>=3&&hun<=7) s+=2; if(sat>=6&&sat<=8) s+=2; return s; // /10
+    });
+    const mindAvg = avg(mindScores); $('#kpi_mind').textContent = mindAvg!=null? mindAvg.toFixed(1):'—';
+
+    // Yuktāhāra score (0–100) — composited
+    const comp = {};
+    // 1) Veg 1/2 plate (25)
+    comp.veg = (vegOK/mealsCount)*25;
+    // 2) Protein present ≥1 srv (15)
+    const pros = MEAL_IDS.map(m=> +( $(m.key+'_pro').value||0 ) ); const proOK = pros.filter(v=>v>=1).length; comp.pro = (proOK/mealsCount)*15;
+    // 3) Whole grains present ≥1 srv (15)
+    const wg = MEAL_IDS.map(m=> +( $(m.key+'_wg').value||0 ) ); const wgOK = wg.filter(v=>v>=1).length; comp.wg = (wgOK/mealsCount)*15;
+    // 4) Mindful eating (15) using mindAvg/10
+    comp.mind = ( (mindAvg||0)/10 )*15;
+    // 5) UPF penalty (15 → 0 if ≥50% UPF)
+    comp.upf = 15 * Math.max(0, 1 - (upfPct/50));
+    // 6) Hydration (10) target 2.0–3.0 L
+    const Lnum = parseFloat(L)||0; let hyd=0; if(Lnum>=2 && Lnum<=3) hyd=10; else if(Lnum>0){ hyd = Math.max(0, 10 - Math.abs( (Lnum-2)*5 )); } comp.hyd = hyd;
+    // 7) Eating window (5) target 10–12 h
+    const ew = parseFloat($('#eat_window').value||0); comp.eatw = (ew>=10 && ew<=12)? 5 : (ew? Math.max(0, 5 - Math.abs(ew-11)) : 0);
+
+    const total = Math.round(Object.values(comp).reduce((a,b)=>a+b,0));
+    $('#kpi_yukta').textContent = total;
+
+    const brk=[
+      `Veg 1/2‑plate: ${vegOK}/${mealsCount} meals → +${comp.veg.toFixed(1)}`,
+      `Protein ≥1 srv: ${proOK}/${mealsCount} → +${comp.pro.toFixed(1)}`,
+      `Whole grains ≥1 srv: ${wgOK}/${mealsCount} → +${comp.wg.toFixed(1)}`,
+      `Mindfulness avg ${mindAvg!=null?mindAvg.toFixed(1):'—'}/10 → +${comp.mind.toFixed(1)}`,
+      `Ultra‑processed ${any?upfPct+'%':'—'} → +${comp.upf.toFixed(1)}`,
+      `Hydration ${L} L → +${comp.hyd.toFixed(1)}`,
+      `Eating window ${$('#eat_window').value||'—'} h → +${comp.eatw.toFixed(1)}`
+    ];
+    const ul=$('#score_breakdown'); ul.innerHTML = brk.map(x=>`<li>${x}</li>`).join('');
+  }
+
+  function avg(arr){ const f=arr.filter(x=>x===0||!!x); if(!f.length) return null; return f.reduce((a,b)=>a+b,0)/f.length; }
+
+  function recalcAll(){ recalcDerived(); recalcRegularity(); }
+
+  // Init build
+  buildMeals();
+  recalcAll();
+</script>
+</body>
+</html>

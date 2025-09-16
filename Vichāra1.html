@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vichāra (Thoughts / Mind) • Advanced Assessment</title>
+<style>
+  :root{
+    --bg:#fbf7ff; --card:#ffffff; --ink:#2a1937; --muted:#6b5a78; --accent:#a855f7; --accent-2:#6d28d9; --line:#eadcfb;
+    --good:#166534; --warn:#b45309; --bad:#b91c1c; --pill:#f5e8ff
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .wrap{max-width:1260px;margin:auto;padding:24px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#e9d5ff,transparent 45%),radial-gradient(circle at 70% 70%,#c4b5fd,transparent 45%),var(--card);border:1px solid var(--line)}
+  h1{font-size:20px;margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.primary{background:linear-gradient(135deg,#e9d5ff,#a855f7);color:#32185a;border:none}
+  button:hover{filter:brightness(.98)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 10px;color:var(--accent-2)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .col-12{grid-column:span 12}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-3{grid-column:span 3}
+  .col-2{grid-column:span 2}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;background:#fffdff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+  textarea{min-height:90px;resize:vertical}
+  .mini{font-size:11px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f6efff}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap}
+  .box{background:#fffdff;border:1px dashed var(--line);padding:10px 12px;border-radius:12px;min-width:170px}
+  .box .big{font-size:18px;font-weight:800}
+  .pill{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--pill);font-size:12px;margin:4px 6px 0 0}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Vichāra (Thoughts / Mind) • Advanced Assessment</h1>
+          <div class="mini">Mood • Mindfulness • Meditation • Gratitude • Thought audit • Triggers → Equanimity, Negativity load, Practice consistency, Gratitude streak</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="saveLocal()">Save</button>
+        <button onclick="loadLocal()">Load</button>
+        <button onclick="exportJSON()">Export JSON</button>
+        <button onclick="importJSON()">Import</button>
+        <button onclick="window.print()">Print/PDF</button>
+        <button onclick="resetAll()">Reset</button>
+      </div>
+    </header>
+
+    <!-- CLIENT BASICS -->
+    <section class="card">
+      <h2>Client Basics</h2>
+      <div class="grid">
+        <div class="col-4"><label>Name</label><input id="name" placeholder="e.g., Mr. R. Kumar"></div>
+        <div class="col-2"><label>Age</label><input id="age" type="number"></div>
+        <div class="col-2"><label>Sex</label><select id="sex"><option>Male</option><option>Female</option><option>Intersex</option><option>Prefer not to say</option></select></div>
+        <div class="col-2"><label>Week start</label><input id="week" type="date"></div>
+        <div class="col-2"><label>Timezone</label><input id="tz" placeholder="Asia/Kolkata"></div>
+      </div>
+    </section>
+
+    <!-- DAILY LOG -->
+    <section class="card">
+      <h2>7‑day Mind Log</h2>
+      <div class="mini">Mood 1–10 with emotion tag; mindfulness counts; meditation minutes & method; gratitude lines (3–10); thought audit (0–3); sakṣī‑bhāva used; triggers; 2.62→63 observed (Patañjali chain awareness).</div>
+      <table id="mind_tbl">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Mood (1–10)</th>
+            <th>Emotion</th>
+            <th>Mindful moments (#)</th>
+            <th>Meditation (min)</th>
+            <th>Method</th>
+            <th>Gratitude (3–10 lines)</th>
+            <th>Positive events (#)</th>
+            <th>Anger</th>
+            <th>Greed</th>
+            <th>Envy</th>
+            <th>Fear</th>
+            <th>Rumination</th>
+            <th>Sakṣī‑bhāva</th>
+            <th>2.62→63</th>
+            <th>Triggers (text)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Avg Mood</div><div class="big" id="kpi_mood">—</div></div>
+        <div class="box"><div class="mini">Mindful moments (sum)</div><div class="big" id="kpi_mindful">—</div></div>
+        <div class="box"><div class="mini">Meditation (total min)</div><div class="big" id="kpi_med">—</div></div>
+        <div class="box"><div class="mini">Awareness (Sakṣī or 2.62→63)</div><div class="big" id="kpi_awareness">—</div></div>
+      </div>
+    </section>
+
+    <!-- DERIVED SUMMARY -->
+    <section class="card">
+      <h2>Derived (Vichāra)</h2>
+      <div class="kpi">
+        <div class="box"><div class="mini">Equanimity index (0–100)</div><div class="big" id="kpi_equ">—</div></div>
+        <div class="box"><div class="mini">Negativity load (0–100)</div><div class="big" id="kpi_neg">—</div></div>
+        <div class="box"><div class="mini">Practice consistency</div><div class="big" id="kpi_cons">—</div></div>
+        <div class="box"><div class="mini">Gratitude streak (current • longest)</div><div class="big" id="kpi_grat">—</div></div>
+      </div>
+      <details style="margin-top:8px"><summary>How indices are computed</summary>
+        <ul class="mini" style="line-height:1.6">
+          <li><b>Negativity load</b> = (sum of anger+greed+envy+fear+rumination 0–3 across 7 days) ÷ (7×5×3) × 100.</li>
+          <li><b>Mood stability</b> = 100 − (SD of daily mood × 20); clamped 0–100.</li>
+          <li><b>Equanimity index</b> combines average mood (45%), 1−negativity (25%), mood stability (20%), and awareness rate via sakṣī‑bhāva + 2.62→63 observed (10%).</li>
+          <li><b>Practice consistency</b> = average of three adherence rates: meditation ≥10 min/day, mindful moments ≥5/day, gratitude lines ≥3/day.</li>
+          <li><b>Gratitude streak</b> counts consecutive days with ≥3 gratitude lines (current and longest).</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- FOOT -->
+    <section class="card">
+      <h2>Data I/O</h2>
+      <div class="mini">Export/Import preserves all logs; KPIs recompute on load. Emotion suggestions include Tamil/English synonyms (e.g., calm/அமைதி, joyful/மகிழ்ச்சி).</div>
+    </section>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  if($("week")) $("week").value = todayISO();
+
+  const EMOTIONS=['Calm','Joyful','Content','Grateful','Curious','Energetic','Anxious','Irritable','Sad','Stressed','Overwhelmed','அமைதி (Calm)','மகிழ்ச்சி (Joy)','நன்றி (Gratitude)','கலக்கம் (Anxious)','வருத்தம் (Sad)'];
+
+  // ---------- Build table ----------
+  ;(function buildMind(){
+    const tb=$('mind_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th>${d}</th>
+        <td><input id="mood_${i}" type="number" min="1" max="10" oninput="recalcAll()"></td>
+        <td>
+          <input id="emotion_${i}" list="emo_lst" placeholder="e.g., Calm/அமைதி" oninput="recalcAll()"/>
+        </td>
+        <td><input id="mm_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="med_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td>
+          <select id="method_${i}" onchange="recalcAll()">
+            <option>Breath</option><option>Mantra</option><option>Body scan</option><option>Open monitoring</option><option>Yoga Nidra</option>
+          </select>
+        </td>
+        <td><textarea id="grat_${i}" placeholder="List 3–10 lines (one per line)" oninput="recalcAll()"></textarea></td>
+        <td><input id="pos_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td>${sel3('ang',i)}</td>
+        <td>${sel3('gre',i)}</td>
+        <td>${sel3('env',i)}</td>
+        <td>${sel3('fear',i)}</td>
+        <td>${sel3('rum',i)}</td>
+        <td class="center"><input id="sak_${i}" type="checkbox" onchange="recalcAll()"></td>
+        <td class="center"><input id="chain_${i}" type="checkbox" onchange="recalcAll()" title="Observed the PYS 2.62→2.63 chain (attention→attachment→desire→frustration) & noted it"></td>
+        <td><input id="trig_${i}" placeholder="Trigger notes" oninput="recalcAll()"></td>`;
+      tb.appendChild(tr);
+    });
+    const dl=document.createElement('datalist'); dl.id='emo_lst'; dl.innerHTML = EMOTIONS.map(e=>`<option value="${e}"></option>`).join('');
+    document.body.appendChild(dl);
+  })();
+
+  function sel3(prefix,i){
+    const id=prefix+'_'+i; return `<select id="${id}" onchange="recalcAll()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>`;
+  }
+
+  // ---------- Save/Load/Export/Import ----------
+  function collect(){
+    const o={}; ['name','age','sex','week','tz'].forEach(id=>{ if($(id)) o[id]=$(id).value; });
+    o.log = days.map((_,i)=>({
+      mood: num($('#mood_'+i).value), emotion: $('#emotion_'+i).value, mm: num($('#mm_'+i).value), med: num($('#med_'+i).value), method: $('#method_'+i).value,
+      grat: $('#grat_'+i).value, pos: num($('#pos_'+i).value), ang: num($('#ang_'+i).value), gre: num($('#gre_'+i).value), env: num($('#env_'+i).value), fear: num($('#fear_'+i).value), rum: num($('#rum_'+i).value),
+      sak: $('#sak_'+i).checked, chain: $('#chain_'+i).checked, trig: $('#trig_'+i).value
+    }));
+    return o;
+  }
+  function apply(o){
+    if(!o) return; ['name','age','sex','week','tz'].forEach(id=>{ if($(id)&&o[id]!==undefined) $(id).value=o[id]; });
+    if(o.log){ o.log.forEach((r,i)=>{ $('#mood_'+i).value=r.mood||''; $('#emotion_'+i).value=r.emotion||''; $('#mm_'+i).value=r.mm||''; $('#med_'+i).value=r.med||''; $('#method_'+i).value=r.method||'Breath'; $('#grat_'+i).value=r.grat||''; $('#pos_'+i).value=r.pos||''; $('#ang_'+i).value=r.ang||0; $('#gre_'+i).value=r.gre||0; $('#env_'+i).value=r.env||0; $('#fear_'+i).value=r.fear||0; $('#rum_'+i).value=r.rum||0; $('#sak_'+i).checked=!!r.sak; $('#chain_'+i).checked=!!r.chain; $('#trig_'+i).value=r.trig||''; }); }
+    recalcAll(); alert('Loaded.');
+  }
+  function saveLocal(){ localStorage.setItem('vichara_adv_mind', JSON.stringify(collect())); alert('Saved to your browser.'); }
+  function loadLocal(){ const txt=localStorage.getItem('vichara_adv_mind'); if(!txt){ alert('No saved data.'); return;} apply(JSON.parse(txt)); }
+  function exportJSON(){ const a=document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(collect(),null,2)); a.download='vichara_adv_mind.json'; a.click(); }
+  function importJSON(){ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ apply(JSON.parse(fr.result)); } catch(e){ alert('Invalid JSON'); } }; fr.readAsText(f); }; i.click(); }
+  function resetAll(){ if(confirm('Reset all fields?')) location.reload(); }
+
+  // ---------- Derived ----------
+  function num(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
+  function avg(a){ const f=a.filter(x=>x===0||!!x); if(!f.length) return null; return f.reduce((p,c)=>p+c,0)/f.length; }
+  function std(a){ const f=a.filter(x=>x===0||!!x); if(f.length<=1) return 0; const m=avg(f); const v=avg(f.map(x=>Math.pow(x-m,2))); return Math.sqrt(v); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function recalcDerived(){
+    const log = days.map((_,i)=>({
+      mood: num($('#mood_'+i).value), mm: num($('#mm_'+i).value), med: num($('#med_'+i).value),
+      gratLines: lines($('#grat_'+i).value).length, pos: num($('#pos_'+i).value), ang: num($('#ang_'+i).value), gre: num($('#gre_'+i).value), env: num($('#env_'+i).value), fear: num($('#fear_'+i).value), rum: num($('#rum_'+i).value),
+      sak: $('#sak_'+i).checked, chain: $('#chain_'+i).checked
+    }));
+
+    // Basics
+    const moodArr = log.map(r=>r.mood).filter(x=>x>0);
+    const moodAvg = avg(moodArr)||0; const moodStd = std(moodArr)||0;
+    $('#kpi_mood').textContent = moodArr.length? moodAvg.toFixed(2): '—';
+    $('#kpi_mindful').textContent = log.reduce((s,r)=>s+(r.mm||0),0);
+    $('#kpi_med').textContent = log.reduce((s,r)=>s+(r.med||0),0);
+
+    const awareDays = log.filter(r=>r.sak||r.chain).length; $('#kpi_awareness').textContent = `${awareDays}/7`;
+
+    // Negativity load
+    const negSum = log.reduce((s,r)=> s + r.ang + r.gre + r.env + r.fear + r.rum, 0);
+    const negLoad = Math.round((negSum/(7*5*3))*100);
+    $('#kpi_neg').textContent = negLoad;
+
+    // Equanimity index
+    const moodStable = clamp(100 - (moodStd*20), 0, 100);
+    const posMood = clamp((moodAvg/10)*100, 0, 100);
+    const awareness = (awareDays/7)*100;
+    const equ = Math.round(0.45*posMood + 0.25*(100-negLoad) + 0.20*moodStable + 0.10*awareness);
+    $('#kpi_equ').textContent = equ;
+
+    // Practice consistency
+    const medDays = log.filter(r=>r.med>=10).length; // ≥10 min
+    const mmDays  = log.filter(r=>r.mm>=5).length;   // ≥5 moments
+    const grDays  = log.filter(r=>r.gratLines>=3).length; // ≥3 lines
+    const cons = Math.round(((medDays + mmDays + grDays) / (3*7))*100);
+    $('#kpi_cons').textContent = `${cons}%`;
+
+    // Gratitude streak (current & longest)
+    const good = log.map(r=> r.gratLines>=3 );
+    let cur=0,long=0; for(let i=0;i<7;i++){ if(good[i]){ cur++; long=Math.max(long,cur);} else cur=0; }
+    // current from latest (Sun backwards)
+    let curFromEnd=0; for(let i=6;i>=0;i--){ if(good[i]) curFromEnd++; else break; }
+    $('#kpi_grat').textContent = `${curFromEnd} • ${long}`;
+  }
+
+  function lines(txt){ return (txt||'').split(/\n|\r/).map(s=>s.trim()).filter(Boolean); }
+
+  function recalcAll(){ recalcDerived(); }
+
+  // Init
+  recalcAll();
+</script>
+</body>
+</html>

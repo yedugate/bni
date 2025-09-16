@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Āchāra (Conduct / Behavior) • Advanced Assessment</title>
+<style>
+  :root{
+    --bg:#fffaf3; --card:#ffffff; --ink:#3b2f1e; --muted:#7a6a55; --accent:#f59e0b; --accent-2:#92400e; --line:#f1e5d0;
+    --good:#166534; --warn:#b45309; --bad:#b91c1c; --pill:#fff3d6
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .wrap{max-width:1260px;margin:auto;padding:24px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#fde68a,transparent 45%),radial-gradient(circle at 70% 70%,#f59e0b,transparent 45%),var(--card);border:1px solid var(--line)}
+  h1{font-size:20px;margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  button.primary{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#5a2b00;border:none}
+  button:hover{filter:brightness(.98)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 10px;color:var(--accent-2)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .col-12{grid-column:span 12}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-3{grid-column:span 3}
+  .col-2{grid-column:span 2}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;background:#fffcf7;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+  textarea{min-height:90px;resize:vertical}
+  .mini{font-size:11px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:8px;border:1px solid var(--line);text-align:center;vertical-align:middle}
+  th{background:#fff6e6}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap}
+  .box{background:#fffdf9;border:1px dashed var(--line);padding:10px 12px;border-radius:12px;min-width:170px}
+  .box .big{font-size:18px;font-weight:800}
+  .pill{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--pill);font-size:12px;margin:4px 6px 0 0}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Āchāra (Conduct / Behavior) • Advanced Assessment</h1>
+          <div class="mini">Daily Yama–Niyama, Speech filter, Kindness & relationships, Substances → Derived conduct score & streaks.</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="saveLocal()">Save</button>
+        <button onclick="loadLocal()">Load</button>
+        <button onclick="exportJSON()">Export JSON</button>
+        <button onclick="importJSON()">Import</button>
+        <button onclick="window.print()">Print/PDF</button>
+        <button onclick="resetAll()">Reset</button>
+      </div>
+    </header>
+
+    <!-- CLIENT BASICS -->
+    <section class="card">
+      <h2>Client Basics</h2>
+      <div class="grid">
+        <div class="col-4"><label>Name</label><input id="name" placeholder="e.g., Mr. R. Kumar"></div>
+        <div class="col-2"><label>Age</label><input id="age" type="number"></div>
+        <div class="col-2"><label>Sex</label><select id="sex"><option>Male</option><option>Female</option><option>Intersex</option><option>Prefer not to say</option></select></div>
+        <div class="col-2"><label>Week start</label><input id="week" type="date"></div>
+        <div class="col-2"><label>Timezone</label><input id="tz" placeholder="Asia/Kolkata"></div>
+      </div>
+    </section>
+
+    <!-- YAMA–NIYAMA GRID -->
+    <section class="card">
+      <h2>Yama–Niyama (Daily 0–1) + Svādhyāya minutes</h2>
+      <div class="mini">Tick each day if practiced. Svādhyāya entered as minutes. Promises‑kept streak derives from <b>Tapas</b>.</div>
+      <table id="yn_tbl">
+        <thead>
+          <tr>
+            <th>Principle</th>
+            <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <table id="sv_tbl">
+        <thead><tr><th>Svādhyāya (min)</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+        <tbody><tr id="sv_row"></tr></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Yama–Niyama compliance</div><div class="big" id="kpi_yn">—</div></div>
+        <div class="box"><div class="mini">Svādhyāya total (min)</div><div class="big" id="kpi_sv">—</div></div>
+        <div class="box"><div class="mini">Promises kept — current • longest</div><div class="big" id="kpi_tapas">—</div></div>
+        <div class="box"><div class="mini">Digital hygiene (days)</div><div class="big" id="kpi_dh">—</div></div>
+      </div>
+    </section>
+
+    <!-- SPEECH FILTER -->
+    <section class="card">
+      <h2>Speech Filter — Satyam • Hitam • Priyam • Mitham • Kālam</h2>
+      <div class="mini">Per day toggle the 5 filters. Index = average ticks ÷ 5 × 100.</div>
+      <table id="sp_tbl">
+        <thead>
+          <tr><th>Day</th><th>Satyam</th><th>Hitam</th><th>Priyam</th><th>Mitham</th><th>Kālam</th><th>Daily score</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Speech quality index</div><div class="big" id="kpi_sp">—</div></div>
+        <div class="box"><div class="mini">Avg ticks/day</div><div class="big" id="kpi_sp_ticks">—</div></div>
+      </div>
+    </section>
+
+    <!-- KINDNESS & RELATIONSHIPS -->
+    <section class="card">
+      <h2>Kindness / Seva & Relationships</h2>
+      <table id="kr_tbl">
+        <thead>
+          <tr><th>Day</th><th>Kind acts (#)</th><th>Minutes</th><th>Appreciation sent</th><th>Conflict handled</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Kindness this week</div><div class="big" id="kpi_kind">—</div></div>
+        <div class="box"><div class="mini">Relationship touch (A/C days)</div><div class="big" id="kpi_rel">—</div></div>
+      </div>
+    </section>
+
+    <!-- SUBSTANCES -->
+    <section class="card">
+      <h2>Substances & Sugar</h2>
+      <table id="sb_tbl">
+        <thead>
+          <tr><th>Day</th><th>Tobacco (units)</th><th>Alcohol (units)</th><th>Excess sugar</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="kpi" style="margin-top:8px">
+        <div class="box"><div class="mini">Tobacco • Alcohol • Sugar days</div><div class="big" id="kpi_subs">—</div></div>
+      </div>
+    </section>
+
+    <!-- DERIVED SUMMARY -->
+    <section class="card">
+      <h2>Derived (Āchāra)</h2>
+      <div class="kpi">
+        <div class="box"><div class="mini">Conduct score (0–100)</div><div class="big" id="kpi_score">—</div></div>
+        <div class="box"><div class="mini">Yama–Niyama compliance</div><div class="big" id="kpi_yn2">—</div></div>
+        <div class="box"><div class="mini">Speech quality index</div><div class="big" id="kpi_sp2">—</div></div>
+        <div class="box"><div class="mini">Kindness/week</div><div class="big" id="kpi_kind2">—</div></div>
+        <div class="box"><div class="mini">Promises streak</div><div class="big" id="kpi_tapas2">—</div></div>
+      </div>
+    </section>
+
+    <!-- FOOT -->
+    <section class="card">
+      <h2>Data I/O</h2>
+      <div class="mini">Export/Import preserves all logs; KPIs recompute on load.</div>
+    </section>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  if($("week")) $("week").value = todayISO();
+
+  const YN = [
+    {k:'ahimsa', n:'Ahiṃsā'},
+    {k:'satya', n:'Satya (truth kindly)'},
+    {k:'asteya', n:'Asteya'},
+    {k:'aparigraha', n:'Aparigraha'},
+    {k:'digital', n:'Digital hygiene'},
+    {k:'sauca', n:'Śauca'},
+    {k:'santosa', n:'Santoṣa'},
+    {k:'tapas', n:'Tapas (kept promise)'},
+    {k:'isvara', n:'Īśvara‑praṇidhāna'}
+  ];
+  const SPEECH = [
+    {k:'sa', n:'Satyam'},
+    {k:'hi', n:'Hitam'},
+    {k:'pr', n:'Priyam'},
+    {k:'mi', n:'Mitham'},
+    {k:'ka', n:'Kālam'}
+  ];
+
+  // ---------- Build Yama–Niyama table ----------
+  (function buildYN(){
+    const tb=$('yn_tbl').querySelector('tbody');
+    YN.forEach(row=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th style="text-align:left">${row.n}</th>` + days.map((_,i)=> `<td><input id="yn_${row.k}_${i}" type="checkbox" onchange="recalcAll()"></td>`).join('');
+      tb.appendChild(tr);
+    });
+    const sv=$('sv_row');
+    sv.innerHTML = '<th>Svādhyāya</th>'+days.map((_,i)=>`<td><input id="sv_${i}" type="number" min="0" oninput="recalcAll()"></td>`).join('');
+  })();
+
+  // ---------- Build Speech table ----------
+  ;(function buildSpeech(){
+    const tb=$('sp_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th style="text-align:left">${d}</th>` + SPEECH.map(s=>`<td><input id="sp_${s.k}_${i}" type="checkbox" onchange="recalcAll()"></td>`).join('') + `<td id="sp_score_${i}">—</td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  // ---------- Build Kindness/Relationship table ----------
+  ;(function buildKR(){
+    const tb=$('kr_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th style="text-align:left">${d}</th>
+        <td><input id="k_act_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="k_min_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="r_app_${i}" type="checkbox" onchange="recalcAll()"></td>
+        <td><input id="r_con_${i}" type="checkbox" onchange="recalcAll()"></td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  // ---------- Build Substances table ----------
+  ;(function buildSubs(){
+    const tb=$('sb_tbl').querySelector('tbody');
+    days.forEach((d,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<th style="text-align:left">${d}</th>
+        <td><input id="s_tob_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="s_alc_${i}" type="number" min="0" oninput="recalcAll()"></td>
+        <td><input id="s_sug_${i}" type="checkbox" onchange="recalcAll()"></td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  // ---------- Save/Load/Export/Import ----------
+  function collect(){
+    const o={}; ['name','age','sex','week','tz'].forEach(id=>{ if($(id)) o[id]=$(id).value; });
+    o.yn = YN.map(r=> days.map((_,i)=> $('#yn_'+r.k+'_'+i).checked ));
+    o.sv = days.map((_,i)=> +($('#sv_'+i).value||0) );
+    o.sp = days.map((_,i)=> SPEECH.map(s=> $('#sp_'+s.k+'_'+i).checked ));
+    o.kr = days.map((_,i)=> ({ act:+($('#k_act_'+i).value||0), min:+($('#k_min_'+i).value||0), app:$('#r_app_'+i).checked, con:$('#r_con_'+i).checked }));
+    o.sb = days.map((_,i)=> ({ tob:+($('#s_tob_'+i).value||0), alc:+($('#s_alc_'+i).value||0), sug:$('#s_sug_'+i).checked }));
+    return o;
+  }
+  function apply(o){
+    if(!o) return; ['name','age','sex','week','tz'].forEach(id=>{ if($(id)&&o[id]!==undefined) $(id).value=o[id]; });
+    if(o.yn){ YN.forEach((r,ri)=>{ days.forEach((_,i)=>{ const el=$('#yn_'+r.k+'_'+i); if(el) el.checked = !!(o.yn[ri] && o.yn[ri][i]); }); }); }
+    if(o.sv){ days.forEach((_,i)=>{ const el=$('#sv_'+i); if(el) el.value = o.sv[i]||0; }); }
+    if(o.sp){ days.forEach((_,i)=>{ (o.sp[i]||[]).forEach((v,si)=>{ const s=SPEECH[si]; const el=$('#sp_'+s.k+'_'+i); if(el) el.checked = !!v; }); }); }
+    if(o.kr){ days.forEach((_,i)=>{ const r=o.kr[i]||{}; $('#k_act_'+i).value=r.act||0; $('#k_min_'+i).value=r.min||0; $('#r_app_'+i).checked=!!r.app; $('#r_con_'+i).checked=!!r.con; }); }
+    if(o.sb){ days.forEach((_,i)=>{ const r=o.sb[i]||{}; $('#s_tob_'+i).value=r.tob||0; $('#s_alc_'+i).value=r.alc||0; $('#s_sug_'+i).checked=!!r.sug; }); }
+    recalcAll(); alert('Loaded.');
+  }
+  function saveLocal(){ localStorage.setItem('achara_adv', JSON.stringify(collect())); alert('Saved to your browser.'); }
+  function loadLocal(){ const txt=localStorage.getItem('achara_adv'); if(!txt){ alert('No saved data.'); return;} apply(JSON.parse(txt)); }
+  function exportJSON(){ const a=document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(collect(),null,2)); a.download='achara_adv.json'; a.click(); }
+  function importJSON(){ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ apply(JSON.parse(fr.result)); } catch(e){ alert('Invalid JSON'); } }; fr.readAsText(f); }; i.click(); }
+  function resetAll(){ if(confirm('Reset all fields?')) location.reload(); }
+
+  // ---------- Derived & KPIs ----------
+  function avg(arr){ const f=arr.filter(x=>x===0||!!x); if(!f.length) return null; return f.reduce((a,b)=>a+b,0)/f.length; }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function recalcYN(){
+    const totalChecks = YN.length * 7;
+    let trueChecks = 0; let dhDays=0; // digital hygiene days
+    let tapasArr = []; // booleans
+    YN.forEach(r=>{
+      days.forEach((_,i)=>{
+        const v = $('#yn_'+r.k+'_'+i).checked; if(v) trueChecks++;
+        if(r.k==='digital' && v) dhDays++;
+        if(r.k==='tapas'){ tapasArr[i] = v; }
+      });
+    });
+    // current & longest streak for tapas (promises kept)
+    let cur=0,long=0; for(let i=0;i<7;i++){ if(tapasArr[i]){ cur++; long=Math.max(long,cur);} else cur=0; } // streak from Monday
+    // but we also want current from the latest day (Sun backwards)
+    let curFromEnd=0; for(let i=6;i>=0;i--){ if(tapasArr[i]) curFromEnd++; else break; }
+
+    const pct = Math.round((trueChecks/totalChecks)*100);
+    const svTot = days.map((_,i)=> +($('#sv_'+i).value||0)).reduce((a,b)=>a+b,0);
+    $('#kpi_yn').textContent = pct+'%'; $('#kpi_sv').textContent = svTot; $('#kpi_tapas').textContent = `${curFromEnd} • ${long}`; $('#kpi_dh').textContent = dhDays+'/7';
+    return {ynPct:pct, svTot, tapas:{cur:curFromEnd, long}, dhDays};
+  }
+
+  function recalcSpeech(){
+    let ticks=0; days.forEach((_,i)=>{ let row=0; SPEECH.forEach(s=>{ if($('#sp_'+s.k+'_'+i).checked) row++; }); ticks+=row; $('#sp_score_'+i).textContent = row+'/5'; });
+    const idx = Math.round((ticks/(7*5))*100);
+    const avgTicks = (ticks/7).toFixed(1);
+    $('#kpi_sp').textContent = idx+'%'; $('#kpi_sp_ticks').textContent = avgTicks;
+    return {spIdx:idx, avgTicks:parseFloat(avgTicks)};
+  }
+
+  function recalcKR(){
+    let acts=0, mins=0, A=0, C=0; days.forEach((_,i)=>{ acts+= +($('#k_act_'+i).value||0); mins+= +($('#k_min_'+i).value||0); if($('#r_app_'+i).checked) A++; if($('#r_con_'+i).checked) C++; });
+    $('#kpi_kind').textContent = `${acts} • ${mins} min`; $('#kpi_rel').textContent = `${A}/${C} days`;
+    return {acts, mins, A, C};
+  }
+
+  function recalcSubs(){
+    let tob=0, alc=0, sug=0; days.forEach((_,i)=>{ tob+= +($('#s_tob_'+i).value||0); alc+= +($('#s_alc_'+i).value||0); if($('#s_sug_'+i).checked) sug++; });
+    $('#kpi_subs').textContent = `${tob} • ${alc} • ${sug}`;
+    return {tob, alc, sug};
+  }
+
+  function recalcScore(){
+    const yn = recalcYN();
+    const sp = recalcSpeech();
+    const kr = recalcKR();
+    const sb = recalcSubs();
+    // Conduct score components (weights): YN 50, Svadhyaya 10, Speech 20, Kindness 10, Substances 10
+    const wYN = yn.ynPct * 0.50; // 0–50
+    const wSV = Math.min(yn.svTot/90,1) * 10; // 0–10 (goal 90 min/wk)
+    const wSP = (sp.spIdx/100) * 20; // 0–20
+    const wKD = Math.min(kr.acts/7,1) * 6 + Math.min(kr.mins/60,1) * 4; // 0–10
+    const penalty = Math.min(10, sb.tob*2 + sb.alc*0.5 + sb.sug*1); // heavier penalty for tobacco
+    const wSUB = Math.max(0, 10 - penalty); // 0–10
+    const total = Math.round(wYN + wSV + wSP + wKD + wSUB);
+    $('#kpi_score').textContent = total;
+    // Mirror to derived strip
+    $('#kpi_yn2').textContent = yn.ynPct+'%';
+    $('#kpi_sp2').textContent = sp.spIdx+'%';
+    $('#kpi_kind2').textContent = `${kr.acts} • ${kr.mins}m`;
+    $('#kpi_tapas2').textContent = `${yn.tapas.cur}d`;
+  }
+
+  function recalcAll(){ recalcScore(); }
+
+  // Init
+  recalcAll();
+</script>
+</body>
+</html>
